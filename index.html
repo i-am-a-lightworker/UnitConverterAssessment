@@ -9,6 +9,8 @@
       --bg: #f4f6f8;
       --card-bg: #ffffff;
       --primary: #5E0000;
+      --primary-hover: #4a0000;
+      --accent-bg: #F7F1E7;
       --text: #1f2937;
       --border: #d1d5db;
     }
@@ -30,7 +32,7 @@
       border-radius: 12px;
       box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
     }
 
     h1 {
@@ -38,6 +40,7 @@
       margin-top: 0;
       margin-bottom: 1.5rem;
       text-align: center;
+      color: #000;
     }
 
     .form-group {
@@ -51,6 +54,12 @@
       margin-bottom: 0.5rem;
     }
 
+    .direction-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
     input, select {
       width: 100%;
       padding: 0.75rem;
@@ -58,6 +67,7 @@
       border-radius: 6px;
       font-size: 1rem;
       box-sizing: border-box;
+      background-color: #fff;
     }
 
     input:focus, select:focus {
@@ -65,16 +75,64 @@
       border-color: transparent;
     }
 
-    .result-box {
+    .btn-icon {
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.75rem;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease;
+      min-width: 44px;
+      height: 44px;
+    }
+
+    .btn-icon:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .result-container {
       margin-top: 1.5rem;
       padding: 1rem;
-      background-color: #F7F1E7;
+      background-color: var(--accent-bg);
       border-radius: 6px;
       border-left: 4px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .result-text {
       font-weight: 600;
-      text-align: center;
-      font-size: 1.1rem;
-      color: #1f2937;
+      font-size: 1.05rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .btn-copy {
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-copy:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-copy.copied {
+      background-color: #15803d;
     }
   </style>
 </head>
@@ -90,29 +148,40 @@
 
     <div class="form-group">
       <label for="direction">Direction</label>
-      <select id="direction">
-        <option value="kmToMi">Kilometers (km) → Miles (mi)</option>
-        <option value="miToKm">Miles (mi) → Kilometers (km)</option>
-      </select>
+      <div class="direction-row">
+        <select id="direction">
+          <option value="kmToMi">Kilometers (km) → Miles (mi)</option>
+          <option value="miToKm">Miles (mi) → Kilometers (km)</option>
+        </select>
+        <button id="swapBtn" class="btn-icon" title="Swap Units" aria-label="Swap conversion direction">
+          &#8646;
+        </button>
+      </div>
     </div>
 
-    <div class="result-box" id="result">
-      Enter a value to calculate
+    <div class="result-container">
+      <span class="result-text" id="result">Enter a value to calculate</span>
+      <button id="copyBtn" class="btn-copy" style="display: none;">Copy</button>
     </div>
   </div>
 
   <script>
     const distanceInput = document.getElementById('distance');
     const directionSelect = document.getElementById('direction');
+    const swapBtn = document.getElementById('swapBtn');
     const resultBox = document.getElementById('result');
+    const copyBtn = document.getElementById('copyBtn');
 
     const KM_TO_MI_FACTOR = 0.621371;
+    let currentResultText = '';
 
     function convert() {
       const value = parseFloat(distanceInput.value);
 
       if (isNaN(value)) {
         resultBox.textContent = 'Enter a value to calculate';
+        copyBtn.style.display = 'none';
+        currentResultText = '';
         return;
       }
 
@@ -131,8 +200,32 @@
         unitTo = 'km';
       }
 
-      resultBox.textContent = `${value} ${unitFrom} = ${convertedValue.toFixed(2)} ${unitTo}`;
+      currentResultText = `${value} ${unitFrom} = ${convertedValue.toFixed(2)} ${unitTo}`;
+      resultBox.textContent = currentResultText;
+      copyBtn.style.display = 'inline-block';
     }
+
+    swapBtn.addEventListener('click', () => {
+      directionSelect.value = directionSelect.value === 'kmToMi' ? 'miToKm' : 'kmToMi';
+      convert();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      if (!currentResultText) return;
+
+      try {
+        await navigator.clipboard.writeText(currentResultText);
+        copyBtn.textContent = 'Copied!';
+        copyBtn.classList.add('copied');
+
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy';
+          copyBtn.classList.remove('copied');
+        }, 2000);
+      } catch (err) {
+        console.error('Failed to copy text: ', err);
+      }
+    });
 
     distanceInput.addEventListener('input', convert);
     directionSelect.addEventListener('change', convert);
