@@ -1,0 +1,142 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Distance Converter</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card-bg: #ffffff;
+      --primary: #5E0000;
+      --text: #1f2937;
+      --border: #d1d5db;
+    }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .converter-card {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 380px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-top: 0;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    .result-box {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background-color: #F7F1E7;
+      border-radius: 6px;
+      border-left: 4px solid var(--primary);
+      font-weight: 600;
+      text-align: center;
+      font-size: 1.1rem;
+      color: #1f2937;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="converter-card">
+    <h1>Distance Converter</h1>
+    
+    <div class="form-group">
+      <label for="distance">Value to Convert</label>
+      <input type="number" id="distance" placeholder="Enter distance..." step="any" min="0" />
+    </div>
+
+    <div class="form-group">
+      <label for="direction">Direction</label>
+      <select id="direction">
+        <option value="kmToMi">Kilometers (km) → Miles (mi)</option>
+        <option value="miToKm">Miles (mi) → Kilometers (km)</option>
+      </select>
+    </div>
+
+    <div class="result-box" id="result">
+      Enter a value to calculate
+    </div>
+  </div>
+
+  <script>
+    const distanceInput = document.getElementById('distance');
+    const directionSelect = document.getElementById('direction');
+    const resultBox = document.getElementById('result');
+
+    const KM_TO_MI_FACTOR = 0.621371;
+
+    function convert() {
+      const value = parseFloat(distanceInput.value);
+
+      if (isNaN(value)) {
+        resultBox.textContent = 'Enter a value to calculate';
+        return;
+      }
+
+      const direction = directionSelect.value;
+      let convertedValue = 0;
+      let unitFrom = '';
+      let unitTo = '';
+
+      if (direction === 'kmToMi') {
+        convertedValue = value * KM_TO_MI_FACTOR;
+        unitFrom = 'km';
+        unitTo = 'mi';
+      } else {
+        convertedValue = value / KM_TO_MI_FACTOR;
+        unitFrom = 'mi';
+        unitTo = 'km';
+      }
+
+      resultBox.textContent = `${value} ${unitFrom} = ${convertedValue.toFixed(2)} ${unitTo}`;
+    }
+
+    distanceInput.addEventListener('input', convert);
+    directionSelect.addEventListener('change', convert);
+  </script>
+
+</body>
+</html>
